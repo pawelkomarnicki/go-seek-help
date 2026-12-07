@@ -12,10 +12,13 @@ var dimensions = regexp.MustCompile(`(?i)\b([1-9][0-9]{0,5})\s*[x×]\s*([1-9][0-
 var partsOfWhole = regexp.MustCompile(`(?i)\b([0-9]{1,6})\s+out of\s+([1-9][0-9]{0,5})\b`)
 var quantity = regexp.MustCompile(`^[0-9]+$`)
 var calculationQuestion = regexp.MustCompile(`(?i)\b(how many|how much|what percent[a-z]*|percent[a-z]*|proportion|fraction|calculate|count|total|area|add up|difference)\b`)
-var calculationWords = strings.Fields("amount area calculate compare count cover difference different enough extra few fill fit fraction many match maximum minimum much need number numerically one percent percentage permit proportion remain remaining require required share space spot total two three four five six seven eight nine ten zero occupy must take together")
+var calculationWords = strings.Fields(`amount area calculate compare count cover difference different enough
+extra few fill fit fraction many match maximum minimum much need number numerically one percent percentage
+permit proportion remain remaining require required share space spot total two three four five six seven
+eight nine ten zero occupy must take together`)
 
-// Retrieval should find the subject of a calculation even when the question's
-// arithmetic instructions and quantities don't appear in the documentation.
+// questionTerms keeps the subject of a calculation searchable by dropping
+// quantities and arithmetic vocabulary that may be absent from the docs.
 func questionTerms(question string) []string {
 	words := terms(question)
 	if !calculationQuestion.MatchString(question) {
@@ -26,6 +29,7 @@ func questionTerms(question string) []string {
 	})
 }
 
+// passageCalculations prepares arithmetic facts from dimensions and fractions in an excerpt.
 func passageCalculations(text string) string {
 	var lines []string
 	for _, match := range dimensions.FindAllStringSubmatch(text, 4) {

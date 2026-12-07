@@ -134,6 +134,7 @@ func (app *application) saveDocument(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Cross-origin changes are forbidden.", http.StatusForbidden)
 		return
 	}
+	// Allow for URL encoding and browser CRLF expansion before checking the decoded size.
 	r.Body = http.MaxBytesReader(w, r.Body, 6*maxDocumentSize+(16<<10))
 	if err := r.ParseForm(); err != nil {
 		http.Error(w, "Invalid form or document too large.", http.StatusBadRequest)
@@ -186,6 +187,7 @@ func (app *application) saveDocument(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// writeDocument checks the version and publishes the edit while holding the same lock.
 func (app *application) writeDocument(page documentPage) error {
 	app.docsMu.Lock()
 	defer app.docsMu.Unlock()
@@ -232,6 +234,8 @@ func (app *application) writeDocument(page documentPage) error {
 	return parent.Rename(tempName, name)
 }
 
+// documentDirectory checks each path component so the editor skips symlinked
+// directories just as the indexer's walk does.
 func documentDirectory(root *os.Root, dir string, create bool) (*os.Root, error) {
 	if dir == "." {
 		return root.OpenRoot(dir)
