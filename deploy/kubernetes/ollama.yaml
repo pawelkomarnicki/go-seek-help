@@ -1,0 +1,59 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: go-seek-help-models
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 8Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: go-seek-help-ollama
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: go-seek-help-ollama
+  template:
+    metadata:
+      labels:
+        app: go-seek-help-ollama
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: ollama
+          image: ollama/ollama
+          env:
+            - name: OLLAMA_NUM_PARALLEL
+              value: "1"
+            - name: OLLAMA_MODELS
+              value: /models
+          ports:
+            - name: http
+              containerPort: 11434
+          readinessProbe:
+            tcpSocket:
+              port: http
+          volumeMounts:
+            - name: models
+              mountPath: /models
+      volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: go-seek-help-models
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: go-seek-help-ollama
+spec:
+  selector:
+    app: go-seek-help-ollama
+  ports:
+    - port: 11434
+      targetPort: http

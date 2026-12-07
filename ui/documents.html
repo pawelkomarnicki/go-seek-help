@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Documents · Go Seek Help</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header><a href="/">Go Seek Help</a></header>
+  <main class="document-library">
+    <nav aria-label="Administration"><a href="/admin">Search administration</a></nav>
+    <div class="document-heading">
+      <h1>Documents</h1>
+      <a class="action" href="/admin/docs?new=1">New document</a>
+    </div>
+    <div class="document-layout{{if or .Path .New}} has-document{{end}}">
+      <section class="document-workspace">
+        {{if .Saved}}<p class="document-notice" role="status">Saved. The indexer will pick up the change on its next scan.</p>{{end}}
+        {{if .Problem}}<p class="document-error" role="alert">{{.Problem}}</p>{{end}}
+        {{if or .New .Editing}}
+        <h2>{{if .New}}New document{{else}}{{.Path}}{{end}}</h2>
+        <form class="document-form" method="post" action="/admin/docs">
+          {{if .New}}
+          <label for="document-path">File path</label>
+          <input id="document-path" name="path" value="{{.Path}}" required maxlength="512" placeholder="guides/getting-started.md">
+          {{else}}
+          <input type="hidden" name="path" value="{{.Path}}">
+          <input type="hidden" name="version" value="{{.Version}}">
+          {{end}}
+          <label for="document-content">Markdown</label>
+          <textarea id="document-content" name="content" rows="20" spellcheck="false">
+{{.Content}}</textarea>
+          <div class="document-actions">
+            <button type="submit">Save document</button>
+            <a href="/admin/docs{{if .Editing}}?path={{.Path}}{{end}}">Cancel</a>
+          </div>
+        </form>
+        {{else if .Path}}
+        <div class="document-heading">
+          <h2>{{.Path}}</h2>
+          {{if .Version}}<a class="action" href="/admin/docs?path={{.Path}}&amp;edit=1">Edit</a>{{end}}
+        </div>
+        {{if .Version}}<pre class="document-content">{{.Content}}</pre>{{end}}
+        {{else}}
+        <p>Choose a Markdown file or create a new document.</p>
+        {{end}}
+      </section>
+      <nav class="document-list" aria-labelledby="document-list-heading" tabindex="0">
+        <h2 id="document-list-heading">Markdown files</h2>
+        {{if .Files}}
+        <ul>
+          {{range .Files}}
+          <li><a href="/admin/docs?path={{.}}"{{if eq . $.Path}} aria-current="page"{{end}}>{{.}}</a></li>
+          {{end}}
+        </ul>
+        {{else}}
+        <p>No Markdown files yet.</p>
+        {{end}}
+      </nav>
+    </div>
+  </main>
+</body>
+</html>

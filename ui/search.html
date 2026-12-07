@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Go Seek Help</title>
+  <link rel="stylesheet" href="/chat.css">
+  <script defer src="/chat.js"></script>
+</head>
+<body>
+  <main class="messenger">
+    <header class="chat-header">
+      <span class="avatar" aria-hidden="true">G</span>
+      <h1>Go Seek Help</h1>
+      <a class="new-chat" href="/" id="new-chat">New chat</a>
+    </header>
+    <div class="timeline" id="timeline" role="region" aria-label="Conversation" tabindex="0">
+      <div class="messages" id="messages">
+        {{if .}}
+        {{range .Turns}}
+        <article class="turn" data-turn="{{.ID}}"{{if eq .ID $.Current.ID}} id="latest"{{end}}>
+          <div class="message outgoing">
+            <span class="sr-only">You</span>
+            <p class="bubble">{{.Question}}</p>
+          </div>
+          <div class="message incoming">
+            <span class="avatar small" aria-hidden="true">G</span>
+            <div class="bubble">
+              <span class="sr-only">Go Seek Help</span>
+              <p>{{.Answer.Text}}</p>
+              {{with .Answer.Sources}}
+              <details>
+                <summary>Sources</summary>
+                <ul>
+                  {{range .}}
+                  <li><a href="{{.URL}}">{{.Heading}} <span>· {{.Path}}, line {{.Line}}</span></a></li>
+                  {{end}}
+                </ul>
+              </details>
+              {{end}}
+              {{if .Answer.Explanation}}
+              <details><summary>How this answer was found</summary><p>{{.Answer.Explanation}}</p></details>
+              {{end}}
+            </div>
+          </div>
+        </article>
+        {{end}}
+        {{else}}
+        <div class="welcome">
+          <div class="message incoming">
+            <span class="avatar small" aria-hidden="true">G</span>
+            <p class="bubble">Hi! Ask me anything about the docs.</p>
+          </div>
+        </div>
+        {{end}}
+      </div>
+    </div>
+    <footer class="chat-footer">
+      <div id="suggestions">
+        {{if and . .Current.Answer.Followups}}
+        <form class="suggestions" method="post" action="/ask#latest">
+          <input type="hidden" name="previous" value="{{.Current.ID}}">
+          {{range .Current.Answer.Followups}}<button name="question" value="{{.}}">{{.}}</button>{{end}}
+        </form>
+        {{end}}
+      </div>
+      <div class="feedback">
+        <p class="status" id="chat-status" role="status"></p>
+        <button class="retry" id="retry" type="button" hidden>Retry</button>
+      </div>
+      <form class="composer" id="composer" method="post" action="/ask#latest">
+        <input type="hidden" name="previous" value="{{if .}}{{.Current.ID}}{{end}}">
+        <label class="sr-only" for="question">Message</label>
+        <textarea id="question" name="question" rows="1" enterkeyhint="send" required maxlength="1000" placeholder="Type a message…"></textarea>
+        <button class="send" type="submit">Send <span aria-hidden="true">↑</span></button>
+      </form>
+    </footer>
+  </main>
+  <template id="pending-turn">
+    <article class="turn pending">
+      <div class="message outgoing"><span class="sr-only">You</span><p class="bubble"></p></div>
+      <div class="message incoming" aria-hidden="true">
+        <span class="avatar small">G</span>
+        <div class="bubble typing"><i></i><i></i><i></i></div>
+      </div>
+    </article>
+  </template>
+</body>
+</html>

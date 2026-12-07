@@ -1,0 +1,47 @@
+services:
+  indexer:
+    image: go-seek-help:local
+    build: .
+    command: index
+    environment:
+      SCAN_INTERVAL: ${SCAN_INTERVAL:-15s}
+    volumes:
+      - ./docs:/docs:ro
+      - corpus:/data/corpus
+    restart: unless-stopped
+  web:
+    image: go-seek-help:local
+    build: .
+    environment:
+      ADMIN_USER: ${ADMIN_USER:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    volumes:
+      - corpus:/data/corpus:ro
+      - history:/data/history
+      - ./docs:/docs
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/readyz"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+  https:
+    profiles: ["https"]
+    image: caddy:2-alpine
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    restart: unless-stopped
+volumes:
+  corpus:
+  history:
+  caddy-data:
+  caddy-config:

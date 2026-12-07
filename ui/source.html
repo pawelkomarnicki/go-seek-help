@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Path}} · Go Seek Help</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header><a href="/">Go Seek Help</a></header>
+  <main>
+    <h1>{{.Path}}</h1>
+    <ol class="source">
+      {{range $index, $line := .Lines}}<li class="line" id="L{{lineNumber $index}}">{{$line}}</li>{{end}}
+    </ol>
+  </main>
+</body>
+</html>

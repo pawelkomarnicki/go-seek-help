@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Administration · Go Seek Help</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header><a href="/">Go Seek Help</a></header>
+  <main>
+    <div class="document-heading">
+      <h1>Search administration</h1>
+      <a class="action" href="/admin/docs">Manage documents</a>
+    </div>
+    <dl class="stats"><div><dt>Queries</dt><dd>{{.Total}}</dd></div><div><dt>Answered</dt><dd>{{.Answered}}</dd></div><div><dt>Potential gaps</dt><dd>{{.Missing}}</dd></div>{{if .Conversation}}<div><dt>Social turns</dt><dd>{{.Conversation}}</dd></div>{{end}}</dl>
+    <section>
+      <h2>Potential missing topics</h2>
+      {{if .Topics}}<ul>{{range .Topics}}<li>{{.Question}} <span class="muted">({{.Count}})</span></li>{{end}}</ul>{{else}}<p>No gaps recorded.</p>{{end}}
+    </section>
+    <section>
+      <h2>Query history</h2>
+      {{range .Recent}}
+      <details>
+        <summary>{{.Question}}</summary>
+        <p class="muted">{{.Time.Format "2006-01-02 15:04:05 UTC"}}{{if .Context}} · Follow-up to {{.Context}}{{end}}</p>
+        <p class="passage">{{.Answer.Text}}</p>
+        <p>{{.Answer.Explanation}}</p>
+        {{range .Answer.Sources}}<p><a href="{{.URL}}">{{.Heading}} · {{.Path}}, line {{.Line}}</a></p>{{end}}
+      </details>
+      {{else}}<p>No queries on this page.</p>{{end}}
+      {{if or .Previous .Next}}
+      <nav class="query-navigation" aria-label="Query history pages">
+        {{if .Previous}}<a href="?page={{.Previous}}">Newer queries</a>{{end}}
+        {{if .Next}}<a href="?page={{.Next}}">Older queries</a>{{end}}
+      </nav>
+      {{end}}
+    </section>
+  </main>
+</body>
+</html>
