@@ -20,7 +20,29 @@ New documents can be added and automatically scanned, analyzed, and processed in
 
 Application backend stores queries and potential "missing topics" for the knowledge that is missing in the corpus and should be added to complete the knowledge base.
 
-## Install on a server with one command
+## Deploy over SSH
+
+Run this command from your local checkout.
+
+```sh
+./deploy.sh --IP=203.0.113.10 --domain=help.example.com
+```
+
+Run `./deploy.sh` to enter both values interactively. If you supply one option, the script prompts for the other.
+
+Use an Ubuntu or Debian server with SSH access as root or as a user with passwordless sudo. Pass `--IP=root@203.0.113.10` to specify the SSH user. A bare IP uses your normal SSH configuration. Point the domain's DNS record at the server and allow inbound TCP ports 80 and 443 in your provider and server firewalls before deploying.
+
+The script uploads the source from your local working tree to `/srv/go-seek-help`, runs the server installer, and checks the public HTTPS readiness endpoint. The first deployment seeds the server with your local `docs/`. Repeat the same command to deploy source updates. Subsequent runs preserve the server's documents, `.env`, query history, and model downloads. Your local `.env` and `data/` are excluded from the upload.
+
+Sign in at `https://help.example.com/admin` as `admin`. Retrieve the generated password with this SSH command.
+
+```sh
+ssh root@203.0.113.10 "grep '^ADMIN_PASSWORD=' /srv/go-seek-help/.env"
+```
+
+If you connect as a non-root user, prefix the remote `grep` command with `sudo`.
+
+## Install from a checkout already on the server
 
 Copy this repository to your Ubuntu or Debian server, open a shell there, and run from the checkout.
 
